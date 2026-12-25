@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) { return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true; }
+  function stringSize(x,n) { return x is string && x.size() <= n; }
+  function paper() {
+   let d = request.resource.data;
+   return d.keys().hasOnly(['title','url','doi','authors','journal','year','source','createdAt'])
+      && stringSize(d.title,500) && d.title.size()>0 && stringSize(d.url,1000) && d.url.matches('https?://.*')
+      && stringSize(d.doi,300) && stringSize(d.authors,1000) && stringSize(d.journal,300)
+      && stringSize(d.year,10) && stringSize(d.source,30) && d.createdAt == request.time;
+  }
+  match /users/{uid} {
+   allow read, delete: if owner(uid);
+   allow create, update: if owner(uid)
+     && request.resource.data.keys().hasOnly(['displayName','affiliation','orcid','interests','updatedAt'])
+     && stringSize(request.resource.data.displayName,100) && request.resource.data.displayName.size()>0
+     && stringSize(request.resource.data.affiliation,200) && stringSize(request.resource.data.orcid,19)
+     && stringSize(request.resource.data.interests,300) && request.resource.data.updatedAt == request.time;
+   match /saved/{id} { allow read, delete: if owner(uid); allow create, update: if owner(uid) && paper(); }
+   match /myPapers/{id} { allow read, delete: if owner(uid); allow create, update: if owner(uid) && paper(); }
+   match /follows/{id} {
+    allow read, delete: if owner(uid);
+    allow create, update: if owner(uid)
+      && request.resource.data.keys().hasOnly(['kind','name','createdAt'])
+      && request.resource.data.kind in ['author','field']
+      && stringSize(request.resource.data.name,160) && request.resource.data.name.size()>0
+      && request.resource.data.createdAt == request.time;
+   }
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

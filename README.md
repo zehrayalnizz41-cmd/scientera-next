@@ -1,3 +1,6 @@
+# 3.1 güncellemesi
+Yeni paket için **GECIS-3.1.md** dosyasını okuyun. Eski açıklama aşağıda tarihsel kayıt olarak korunmuştur.
+
 # SCIENTERA Discover — scientera-next
 ## Aşama 1: bağımsız arama pilotu
 Mevcut Render/Supabase sürümüne dokunulmaz. Bu pilot yalnızca herkese açık canlı Crossref/OpenAlex aramasını taşır. Üyelik, sosyal özellikler, doğrudan DergiPark/ORCID/RePEc, kitap/bildiri ve AI işlevleri henüz taşınmamıştır. DergiPark yayınları Crossref/OpenAlex indekslerinde bulunduğu ölçüde görülebilir. Var olan hesap ve veriler mevcut platformda kalır.

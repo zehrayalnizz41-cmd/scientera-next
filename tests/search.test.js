@@ -25,3 +25,14 @@ test("API routes source and strict OpenAlex identity search",async()=>{
  assert.equal(cr.status,200);assert(calls[2].includes("query.author=Jane+Smith"));
  }finally{globalThis.fetch=original;}
 });
+test("book and proceedings queries do not silently become article search",async()=>{
+ const original=globalThis.fetch;const calls=[];
+ globalThis.fetch=async u=>{calls.push(new URL(u));return new Response(JSON.stringify({message:{items:[]}}));};
+ try{
+ for (const kind of ["book","proceedings"]){
+ const r=await onRequestGet({request:new Request("https://localhost/api/crossref?q=economics&kind="+kind),params:{source:"crossref"},env:{}});
+ assert.equal(r.status,200);assert(calls.at(-1).searchParams.get("filter").includes(kind==="book"?"type:book":"type:proceedings-article"));
+ }
+ const r=await onRequestGet({request:new Request("https://localhost/api/crossref?q=economics&kind=invalid"),params:{source:"crossref"},env:{}});assert.equal(r.status,400);
+ }finally{globalThis.fetch=original;}
+});

@@ -11,14 +11,15 @@ async function remote(url){
 }
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":status===200?"public, max-age=120":"no-store","X-Content-Type-Options":"nosniff"}});
 export async function onRequestGet({request,params,env}){
- const source=params.source,url=new URL(request.url),q=(url.searchParams.get("q")||"").trim(),mode=url.searchParams.get("mode")||"topic";
- if(!VALID.has(source)||!q||q.length>160||!["topic","author"].includes(mode))return json({error:"Invalid search"},400);
+ const source=params.source,url=new URL(request.url),q=(url.searchParams.get("q")||"").trim(),mode=url.searchParams.get("mode")||"topic",kind=url.searchParams.get("kind")||"article";
+ const types={article:"type:journal-article",book:"type:book,type:book-chapter,type:monograph,type:edited-book,type:reference-book",proceedings:"type:proceedings-article,type:proceedings"};
+ if(!Object.hasOwn(types,kind)||(source==="openalex"&&kind!=="article")||!VALID.has(source)||!q||q.length>160||!["topic","author"].includes(mode))return json({error:"Invalid search"},400);
  let page=Math.max(1,Math.min(20,Number(url.searchParams.get("page"))||1)); page=Math.floor(page);
  try{
   if(source==="crossref"){
    const upstream=new URL("https://api.crossref.org/works");
    upstream.searchParams.set(mode==="author"?"query.author":"query.bibliographic",q);
-   upstream.searchParams.set("filter","type:journal-article");
+   upstream.searchParams.set("filter",types[kind]);
    upstream.searchParams.set("rows","20");upstream.searchParams.set("offset",String((page-1)*20));
    upstream.searchParams.set("select","DOI,title,author,container-title,published,URL,is-referenced-by-count,abstract");
    const data=await remote(upstream);
