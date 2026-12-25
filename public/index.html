@@ -1,7 +1,38 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scientera Discover</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Scientera Discover</title>
 <link rel="stylesheet" href="./style.css"></head><body>
-<div class="app"><aside class="sidebar"><div class="brand"><div class="logo">S</div><div><h1>Scientera</h1><small>Discover</small></div></div>
-<nav><a class="active" href="./">Akademik keşif</a><a href="https://scientera-discover.onrender.com/" target="_blank" rel="noopener">Mevcut platform ↗</a></nav><div class="sidefooter">SCIENTERA Discover<br>Altyapı pilotu · 3.0</div></aside>
-<main><header class="topbar"><form id="searchForm" role="search"><select id="mode" aria-label="Arama türü"><option value="auto">Otomatik</option><option value="author">Yazar</option><option value="topic">Konu / makale</option></select><input id="query" type="search" enterkeyhint="search" maxlength="160" autocomplete="off" placeholder="Makale, konu veya araştırmacı ara…" aria-label="Akademik arama" required><button class="primary" type="submit">Ara</button></form></header>
-<section class="content"><div class="headline"><div><h2>Akademik keşif</h2><p>Canlı akademik kaynaklardan yayınları keşfedin.</p></div></div><div class="layout"><div><div class="resultbar"><span id="summary" role="status" aria-live="polite">Aramaya başlayın.</span><span id="timing"></span></div><div id="results" class="feed"><div class="paper welcome"><h3>Literatürünüzü keşfedin</h3><p>Bir konu ya da araştırmacı adı girin. Yazar aramasında ad ve soyad birlikte eşleştirilir.</p></div></div><button id="more" hidden>Sonraki sonuçlar</button></div><aside class="side"><h3>Akademik kaynaklar</h3><div class="source"><span>Crossref</span><span id="crossrefStatus">Hazır</span></div><div class="source"><span>OpenAlex</span><span id="openalexStatus">Hazır</span></div><hr><h3>Pilot sürüm</h3><p>Arama için giriş gerekmez. Üyelik, kayıtlı yayınlar ve diğer modüller mevcut platformda çalışmaya devam eder.</p><a href="https://scientera-discover.onrender.com/" target="_blank" rel="noopener">Mevcut SCIENTERA →</a></aside></div></section></main></div>
-<script type="module" src="./app.js"></script></body></html>
+<div class="app"><button type="button" id="menuBackdrop" class="menu-backdrop" aria-label="Menüyü kapat" hidden></button><aside class="sidebar" id="siteMenu" aria-label="Ana menü"><div class="brand"><div class="logo">S</div><div><h1>Scientera</h1><small>Discover</small></div></div>
+<button type="button" id="menuClose" class="menu-close" aria-label="Menüyü kapat">×</button><nav><a class="active" href="./" aria-current="page">Akademik keşif</a><a href="#academicSources">Akademik kaynaklar</a><a href="https://scientera-discover.onrender.com/" target="_blank" rel="noopener">Mevcut platform ↗</a></nav><div class="sidefooter">SCIENTERA Discover<br>Altyapı pilotu · 3.0</div></aside>
+<main><header class="topbar"><div class="mobile-brand"><button type="button" id="menuToggle" aria-label="Menüyü aç" aria-controls="siteMenu" aria-expanded="false" class="menu-toggle"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button><div class="mobile-wordmark"><strong>Scientera</strong><small>Discover</small></div></div><form id="searchForm" role="search"><select id="mode" aria-label="Arama türü"><option value="auto">Otomatik</option><option value="author">Yazar</option><option value="topic">Konu / makale</option></select><input id="query" type="search" enterkeyhint="search" maxlength="160" autocomplete="off" placeholder="Makale, konu veya araştırmacı ara…" aria-label="Akademik arama" required><button class="primary" type="submit">Ara</button></form></header>
+<section class="content"><div class="headline"><div><h2>Akademik keşif</h2><p>Canlı akademik kaynaklardan yayınları keşfedin.</p></div></div><div class="layout"><div><div class="resultbar"><span id="summary" role="status" aria-live="polite">Aramaya başlayın.</span><span id="timing"></span></div><div id="results" class="feed"><div class="paper welcome"><h3>Literatürünüzü keşfedin</h3><p>Bir konu ya da araştırmacı adı girin. Yazar aramasında ad ve soyad birlikte eşleştirilir.</p></div></div><button id="more" hidden>Sonraki sonuçlar</button></div><aside class="side" id="academicSources"><h3>Akademik kaynaklar</h3><div class="source"><span>Crossref</span><span id="crossrefStatus">Hazır</span></div><div class="source"><span>OpenAlex</span><span id="openalexStatus">Hazır</span></div><hr><h3>Pilot sürüm</h3><p>Arama için giriş gerekmez. Üyelik, kayıtlı yayınlar ve diğer modüller mevcut platformda çalışmaya devam eder.</p><a href="https://scientera-discover.onrender.com/" target="_blank" rel="noopener">Mevcut SCIENTERA →</a></aside></div></section></main></div>
+<script>
+(()=>{
+ const toggle=document.getElementById("menuToggle"),close=document.getElementById("menuClose"),menu=document.getElementById("siteMenu"),backdrop=document.getElementById("menuBackdrop");
+ const mobile=window.matchMedia("(max-width: 760px)");
+ let open=false;
+ function setMenu(value,restore=false){
+  open=Boolean(value&&mobile.matches);
+  document.body.classList.toggle("menu-open",open);
+  toggle.setAttribute("aria-expanded",String(open));
+  toggle.setAttribute("aria-label",open?"Menüyü kapat":"Menüyü aç");
+  menu.inert=mobile.matches&&!open;
+  backdrop.hidden=!open;
+  if(open)close.focus();
+  else if(restore&&mobile.matches)toggle.focus();
+ }
+ toggle.addEventListener("click",()=>setMenu(!open,true));
+ close.addEventListener("click",()=>setMenu(false,true));
+ backdrop.addEventListener("click",()=>setMenu(false,true));
+ menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false,true)));
+ document.addEventListener("keydown",e=>{
+  if(!open)return;
+  if(e.key==="Escape"){e.preventDefault();setMenu(false,true);}
+  if(e.key==="Tab"){
+   const items=[close,...menu.querySelectorAll("a[href]")];
+   if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus();}
+   else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus();}
+  }
+ });
+ mobile.addEventListener("change",()=>setMenu(false));
+ setMenu(false);
+})();
+</script><script type="module" src="./app.js"></script></body></html>
